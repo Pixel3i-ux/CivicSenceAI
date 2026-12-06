@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · CivicSense AI{% endblock %}
+{% block content %}
+<section class="result-wrap"><div class="eyebrow">SERVER ERROR</div><h1>Something went wrong.</h1><p>Please return to the portal and try again.</p><a class="btn-primary" href="{{ url_for('index') }}">Back to portal</a></section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · CivicSense AI{% endblock %}
+{% block content %}
+<div class="dashboard-head">
+  <div><div class="eyebrow">OPERATIONS OVERVIEW</div><h1>Admin dashboard</h1><p>Monitor incoming civic reports and coordinate their status.</p></div>
+  <a href="{{ url_for('index') }}" class="btn-primary">＋ New complaint</a>
+</div>
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-symbol blue">▤</span><small>Total complaints</small><strong>{{ total }}</strong><span class="stat-foot">All recorded reports</span></div>
+  <div class="stat-card"><span class="stat-symbol amber">◷</span><small>Pending review</small><strong>{{ pending }}</strong><span class="stat-foot">Awaiting action</span></div>
+  <div class="stat-card"><span class="stat-symbol violet">↗</span><small>In progress</small><strong>{{ progress }}</strong><span class="stat-foot">Being addressed</span></div>
+  <div class="stat-card"><span class="stat-symbol green">✓</span><small>Resolved</small><strong>{{ resolved }}</strong><span class="stat-foot">Marked complete</span></div>
+</section>
+
+<section class="dashboard-lower">
+  <div class="panel category-panel">
+    <div class="panel-title"><div><h3>Issue categories</h3><p>Distribution of all complaints</p></div><span class="panel-icon">◫</span></div>
+    {% set max_count = category_counts.values()|max %}
+    {% for cat in categories %}
+      <div class="bar-row"><div><span>{{ cat }}</span><b>{{ category_counts[cat] }}</b></div><div class="bar-track"><span style="width: {{ (category_counts[cat] / max_count * 100) if max_count else 0 }}%"></span></div></div>
+    {% endfor %}
+  </div>
+  <div class="panel priority-panel">
+    <div class="panel-title"><div><h3>Priority guide</h3><p>Rule-based urgency levels</p></div><span class="panel-icon">⚑</span></div>
+    <div class="priority-guide"><span class="priority high">High</span><p>Immediate safety or flooding concern</p></div>
+    <div class="priority-guide"><span class="priority medium">Medium</span><p>Issue needs attention and repair</p></div>
+    <div class="priority-guide"><span class="priority low">Low</span><p>General maintenance request</p></div>
+  </div>
+</section>
+
+<section class="panel table-panel">
+  <div class="panel-title table-title"><div><h3>Complaint register</h3><p>Search reports and update their progress</p></div><span class="record-count">{{ complaints|length }} shown</span></div>
+  <form class="filters" method="GET" action="{{ url_for('admin') }}">
+    <input name="q" value="{{ q }}" placeholder="Search ticket, area or description...">
+    <select name="status"><option value="">All statuses</option>{% for item in statuses %}<option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+    <select name="category"><option value="">All categories</option>{% for item in categories %}<option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+    <select name="priority"><option value="">All priorities</option>{% for item in ['High','Medium','Low'] %}<option value="{{ item }}" {% if selected_priority == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+    <button class="btn-dark" type="submit">Filter</button>
+    <a class="clear-link" href="{{ url_for('admin') }}">Clear</a>
+  </form>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>TICKET / CITIZEN</th><th>LOCATION</th><th>DESCRIPTION</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>UPDATE</th></tr></thead>
+      <tbody>
+      {% for item in complaints %}
+        <tr>
+          <td><b class="ticket-small">{{ item.ticket_id }}</b><small>{{ item.citizen_name }}</small><small>{{ item.created_at }}</small></td>
+          <td>{{ item.location }}</td>
+          <td class="description-cell">{{ item.description }}</td>
+          <td><span class="category-chip">{{ item.category }}</span></td>
+          <td><span class="priority {{ item.priority|lower }}">{{ item.priority }}</span></td>
+          <td><span class="status-dot {{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></td>
+          <td><form class="status-form" method="POST" action="{{ url_for('update_status') }}"><input type="hidden" name="ticket_id" value="{{ item.ticket_id }}"><select name="status" aria-label="Status for {{ item.ticket_id }}">{% for s in statuses %}<option value="{{ s }}" {% if item.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button type="submit" class="save-btn">Save</button></form></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty-state">No complaints match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-note">Demo note: sample records are preloaded on first launch. Status changes are saved in SQLite.</div>
+</section>
+{% endblock %}
