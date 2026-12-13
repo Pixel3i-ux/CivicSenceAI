@@ -57,22 +57,7 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
-        count = db.execute("SELECT COUNT(*) FROM complaints").fetchone()[0]
-        if count == 0:
-            samples = [
-                ("Aarav", "Shivaji Nagar", "Large pothole near the bus stop is causing vehicles to swerve.", "Roads", .91, "High", "In Progress"),
-                ("Meera", "Kothrud", "Garbage has been piling up beside the community park for three days.", "Garbage", .94, "Medium", "Submitted"),
-                ("Rohan", "Baner Road", "Streetlight near the crossing is not working after sunset.", "Lighting", .89, "Medium", "Resolved"),
-                ("Ananya", "Aundh", "Drain is blocked and rainwater is flooding the lane.", "Drainage", .93, "High", "Submitted"),
-                ("Kabir", "Hadapsar", "Water is leaking continuously from a roadside pipeline.", "Water", .90, "Medium", "In Progress"),
-            ]
-            for name, location, desc, category, confidence, priority, status in samples:
-                db.execute("""
-                    INSERT INTO complaints
-                    (ticket_id, citizen_name, location, description, category, confidence, priority, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (make_ticket_id(), name, location, desc, category, confidence, priority, status,
-                      datetime.now().strftime("%Y-%m-%d %H:%M")))
+        
         db.commit()
 
 
