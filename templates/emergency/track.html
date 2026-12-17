@@ -1,0 +1,25 @@
+{% extends "emergency/base.html" %}
+{% block title %}{{ incident.ticket_id }} · CivicFix{% endblock %}
+{% block content %}
+<section class="tracking-card">
+  <div class="eyebrow">REPORT STATUS</div>
+  <h1>{{ incident.ticket_id }}</h1>
+  <p>{{ incident.category }} · {{ incident.sub_issue }}</p>
+  {% if incident.status == "False Report" %}
+    <div class="alert">This report was marked as a false report.</div>
+  {% else %}
+    <div class="timeline">
+      {% for step in status_steps %}
+        <div class="timeline-step {% if forloop.counter0 <= current_step %}active{% endif %}">
+          <span>{{ forloop.counter }}</span><b>{{ step }}</b>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="detail-grid">
+    <div><small>Priority</small><strong class="priority {{ incident.priority|lower }}">{{ incident.priority }}</strong></div>
+    <div><small>Estimated completion</small><strong>{% if incident.estimated_completion %}{{ incident.estimated_completion|date:"d M Y, H:i" }}{% else %}{{ completion_window }} after verification{% endif %}</strong></div>
+  </div>
+  {% if incident.completion_photo_url %}<div class="completion"><h2>Completion photo</h2><img src="{{ incident.completion_photo_url }}" alt="Responder completion photo"></div>{% endif %}
+</section>
+{% endblock %}

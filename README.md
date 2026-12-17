@@ -1,35 +1,33 @@
-# CivicSense AI
+# CivicFix
 
-### AI-Powered Smart Civic Complaint Management System
+Civic issue reporting platform built with Django.
 
-CivicSense AI is an AI-powered platform designed to help citizens report civic issues and help administrators manage and resolve them efficiently.
+## Configuration
 
-## Problem Statement
+Set these environment variables:
 
-Citizens often face difficulties reporting local civic problems and tracking their resolution.
+- `DATABASE_URL` for Supabase Postgres
+- `DJANGO_SECRET_KEY`
+- `ALLOWED_HOSTS`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
 
-CivicSense AI aims to simplify this process through artificial intelligence, location-based reporting and centralized complaint management.
+Uploads are written to the Supabase Storage bucket `reports`; only public URLs are stored in Postgres.
 
-## Key Features
+## Local setup
 
-- Online civic complaint registration
-- AI-powered complaint classification
-- AI-based priority recommendation
-- Duplicate complaint detection
-- Image-based complaint analysis
-- Interactive map-based location selection
-- Citizen complaint tracking
-- Administrator dashboard
+Set the required environment variables before starting Django. The same values
+belong in the Vercel project settings for deployment. Do not commit secret values.
 
-## Technologies
+```bash
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
 
-- Python
-- Flask
-- HTML, CSS and JavaScript
-- PostgreSQL / SQLite
-- Gemini API
-- OpenStreetMap and Leaflet
-
-## Project Status
-
-Currently under development.
+Staff accounts are provisioned locally through Django admin. Create one
+`StaffProfile` per staff account, set its department, and mark the system-wide
+administrator as `is_super_admin`. Add crews and vehicles as `Resource` records.
+The incident resource assignment field has a new migration; apply migrations to
+the Supabase database locally before using resource assignment in a deployment.

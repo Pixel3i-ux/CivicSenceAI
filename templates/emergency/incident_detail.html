@@ -1,0 +1,31 @@
+{% extends "emergency/base.html" %}
+{% block title %}{{ incident.ticket_id }} · CivicFix{% endblock %}
+{% block content %}
+<section class="incident-detail">
+  <div class="detail-head"><div><div class="eyebrow">INCIDENT</div><h1>{{ incident.ticket_id }}</h1></div><span class="priority {{ incident.priority|lower }}">{{ incident.priority }}</span></div>
+  <dl>
+    <dt>Category</dt><dd>{{ incident.category }} · {{ incident.sub_issue }}</dd>
+    <dt>Description</dt><dd>{{ incident.description }}</dd>
+    <dt>Address</dt><dd>{{ incident.location_address|default:"Not provided" }}</dd>
+    <dt>Status</dt><dd>{{ incident.status }}</dd>
+  </dl>
+  {% if incident.estimated_completion %}<p><b>Target completion:</b> {{ incident.estimated_completion|date:"d M Y, H:i" }}</p>{% endif %}
+  {% if incident.assigned_resources.all %}<h2>Assigned resources</h2><ul>{% for resource in incident.assigned_resources.all %}<li>{{ resource.resource_type }} · {{ resource.name }}</li>{% endfor %}</ul>{% endif %}
+  {% if incident.photo_url %}<img class="incident-photo" src="{{ incident.photo_url }}" alt="Citizen report photo">{% endif %}
+  {% if incident.video_url %}<video class="incident-photo" controls preload="metadata"><source src="{{ incident.video_url }}">Your browser does not support video playback.</video>{% endif %}
+  {% if incident.status == "Reported" %}
+    <form method="post">{% csrf_token %}<button name="action" value="verify" class="btn-primary">Mark Verified</button><button name="action" value="false_report" class="btn-secondary">False report</button></form>
+  {% elif incident.status == "Verified" %}
+    <h2>Available resources</h2>
+    {% for resource in resources %}<p>{{ resource.resource_type }} · {{ resource.name }}</p>{% empty %}<p>No available resources.</p>{% endfor %}
+    <form method="post">{% csrf_token %}
+      {% for resource in resources %}<label class="resource-option"><input type="checkbox" name="resources" value="{{ resource.id }}"> {{ resource.resource_type }} · {{ resource.name }}</label>{% empty %}<p>No available resources.</p>{% endfor %}
+      {% if resources %}<button name="action" value="assign" class="btn-primary">Assign selected resources</button>{% endif %}
+    </form>
+  {% elif incident.status == "Resources Assigned" %}
+    <form method="post">{% csrf_token %}<button name="action" value="start" class="btn-primary">Work in Progress</button></form>
+  {% elif incident.status == "Work in Progress" %}
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}<label>Completion photo<input type="file" name="completion_photo" accept="image/*" required></label><button name="action" value="complete" class="btn-primary">Mark Completed</button></form>
+  {% endif %}
+</section>
+{% endblock %}

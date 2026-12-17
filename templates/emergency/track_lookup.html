@@ -1,0 +1,13 @@
+{% extends "emergency/base.html" %}
+{% block title %}Track report · CivicFix{% endblock %}
+{% block content %}
+<section class="narrow-card">
+  <div class="eyebrow">TRACK YOUR REPORT</div>
+  <h1>Enter ticket ID</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input name="ticket_id" placeholder="CIV-0001" required>
+    <button class="btn-primary" type="submit">Track report</button>
+  </form>
+</section>
+{% endblock %}

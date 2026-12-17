@@ -1,0 +1,14 @@
+{% extends "emergency/base.html" %}
+{% block title %}Staff login · CivicFix{% endblock %}
+{% block content %}
+<section class="narrow-card">
+  <div class="eyebrow">STAFF ACCESS</div>
+  <h1>Sign in</h1>
+  <form method="post">
+    {% csrf_token %}
+    <label>ID<input name="username" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn-primary" type="submit">Login</button>
+  </form>
+</section>
+{% endblock %}

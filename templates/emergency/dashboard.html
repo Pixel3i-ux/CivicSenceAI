@@ -1,0 +1,32 @@
+{% extends "emergency/base.html" %}
+{% block title %}Staff dashboard · CivicFix{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+  <div><div class="eyebrow">OPERATIONS MAP</div><h1>{{ department }}</h1></div>
+</section>
+<div id="staff-map"></div>
+<section class="panel table-panel">
+  <table>
+    <thead><tr><th>Ticket</th><th>Category</th><th>Issue</th><th>Priority</th><th>Status</th><th>ETA</th><th></th></tr></thead>
+    <tbody>
+    {% for incident in incidents %}
+      <tr>
+        <td><b>{{ incident.ticket_id }}</b></td><td>{{ incident.category }}</td><td>{{ incident.sub_issue }}</td>
+        <td><span class="priority {{ incident.priority|lower }}">{{ incident.priority }}</span></td>
+        <td>{{ incident.status }}</td><td>{{ incident.estimated_completion|date:"d M, H:i" }}</td>
+        <td><a class="table-link" href="{% url 'emergency:incident_detail' incident.id %}">Open</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="7">No incidents found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map("staff-map").setView([20.5937,78.9629],5);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap"}).addTo(map);
+{% for incident in incidents %}{% if incident.latitude and incident.longitude %}
+L.marker([{{ incident.latitude }},{{ incident.longitude }}]).addTo(map).bindPopup("<b>{{ incident.ticket_id|escapejs }}</b><br>{{ incident.sub_issue|escapejs }}");
+{% endif %}{% endfor %}
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "emergency/base.html" %}
+{% block title %}Report an issue · CivicFix{% endblock %}
+{% block content %}
+<section class="report-layout">
+  <div class="report-intro">
+    <div class="eyebrow">CIVIC ISSUE REPORT</div>
+    <h1>Help fix your neighbourhood</h1>
+    <p>Upload evidence, describe the issue and pin its exact location.</p>
+  </div>
+  <form class="form-card" method="post" enctype="multipart/form-data" id="report-form">
+    {% csrf_token %}
+    <section class="form-section">
+      <h2>1. Add evidence</h2>
+      <label>Upload photo
+        <input type="file" name="photo" accept="image/*" capture="environment" id="photo-input">
+      </label>
+      <label>Upload video
+        <input type="file" name="video" accept="video/*" capture="environment">
+      </label>
+      <a class="skip-link" href="#category-section">Continue without photo</a>
+    </section>
+
+    <section class="form-section" id="category-section">
+      <h2>2. What is the issue?</h2>
+      <label>Category
+        <select name="category" id="category-select" required>
+          <option value="Road">Road</option>
+          <option value="Water">Water</option>
+          <option value="Electricity">Electricity</option>
+          <option value="Sanitation">Sanitation</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label>Sub-issue
+        <select name="sub_issue" id="subissue-select" required></select>
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h2>3. Location</h2>
+      <button type="button" class="btn-primary" id="locate-button">Use my live location</button>
+      <div id="map"></div>
+      <input type="hidden" name="latitude" id="latitude">
+      <input type="hidden" name="longitude" id="longitude">
+      <label>Address
+        <input type="text" name="address" id="address" placeholder="Address will be filled automatically">
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h2>4. Description</h2>
+      <textarea name="description" id="description" rows="5" required placeholder="Describe what happened and where."></textarea>
+      <div class="eta-preview" id="eta-preview">Estimated completion appears after you provide the issue details.</div>
+    </section>
+
+    <section class="form-section">
+      <h2>5. Optional contact</h2>
+      <div class="field-grid">
+        <label>Name<input type="text" name="citizen_name" maxlength="80"></label>
+        <label>Phone<input type="tel" name="phone" maxlength="20"></label>
+      </div>
+    </section>
+    <button class="btn-primary submit-btn" type="submit">Submit report</button>
+  </form>
+</section>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script id="sub-issues-data" type="application/json">{{ sub_issues_json|safe }}</script>
+<script id="priority-rules-data" type="application/json">{{ priority_rules_json|safe }}</script>
+<script src="/static/report.js"></script>
+{% endblock %}
