@@ -2,6 +2,12 @@
 
 Civic issue reporting platform built with Django.
 
+[Deploy CivicFix to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPixel3i-ux%2FCivicSenceAI)
+
+The Vercel link starts a new deployment setup; it is not a live deployment URL.
+Configure the environment variables below and apply the database migrations
+locally before using the deployment.
+
 ## Configuration
 
 Set these environment variables:
