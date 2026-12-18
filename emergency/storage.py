@@ -6,8 +6,10 @@ import requests
 
 
 def upload_file(file, folder="reports"):
-    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+    supabase_url = (
+        os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL") or ""
+    ).rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_SECRET_KEY")
     bucket = "reports"
     if not supabase_url or not service_key:
         raise RuntimeError("Supabase storage environment variables are not configured")

@@ -18,6 +18,11 @@ Set these environment variables:
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
+For deployments using provider defaults, `SECRET_KEY` may be used instead of
+`DJANGO_SECRET_KEY`, and `POSTGRES_URL` or `SUPABASE_DB_URL` may be used instead
+of `DATABASE_URL`. Storage also accepts `NEXT_PUBLIC_SUPABASE_URL` and
+`SUPABASE_SECRET_KEY` as aliases.
+
 Uploads are written to the Supabase Storage bucket `reports`; only public URLs are stored in Postgres.
 
 ## Local setup

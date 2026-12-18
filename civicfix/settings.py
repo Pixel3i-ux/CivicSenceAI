@@ -6,9 +6,9 @@ from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY")
 if not SECRET_KEY:
-    raise ImproperlyConfigured("DJANGO_SECRET_KEY is required")
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (or SECRET_KEY) in the deployment environment")
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
 ALLOWED_HOSTS = [
     host.strip()
@@ -53,9 +53,15 @@ TEMPLATES = [{
     },
 }]
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+    or os.getenv("SUPABASE_DB_URL")
+)
 if not DATABASE_URL:
-    raise ImproperlyConfigured("DATABASE_URL is required")
+    raise ImproperlyConfigured(
+        "Set DATABASE_URL (or POSTGRES_URL / SUPABASE_DB_URL) in the deployment environment"
+    )
 
 DATABASES = {
     "default": dj_database_url.parse(DATABASE_URL, conn_max_age=600, conn_health_checks=True)
